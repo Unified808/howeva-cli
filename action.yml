@@ -1,0 +1,50 @@
+name: Howeva
+description: Validate a Howeva observation and render it as Markdown or plain text.
+inputs:
+  observation:
+    description: Path to an observation JSON file, relative to the calling workspace or absolute.
+    required: true
+  format:
+    description: Output format, either markdown or text.
+    default: markdown
+outputs:
+  report:
+    description: Absolute path to the rendered report on the runner.
+    value: ${{ steps.render.outputs.report }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      id: python
+      with:
+        python-version: "3.12"
+        update-environment: false
+    - name: Render observation
+      id: render
+      shell: bash
+      env:
+        HOWEVA_PYTHON: ${{ steps.python.outputs.python-path }}
+        HOWEVA_ACTION_PATH: ${{ github.action_path }}
+        HOWEVA_OBSERVATION: ${{ inputs.observation }}
+        HOWEVA_FORMAT: ${{ inputs.format }}
+      run: |
+        case "$HOWEVA_FORMAT" in
+          markdown) extension=md ;;
+          text) extension=txt ;;
+          *) echo 'Howeva format must be markdown or text.' >&2; exit 1 ;;
+        esac
+        if [[ ! -f "$HOWEVA_OBSERVATION" ]]; then
+          echo 'Howeva observation must point to a JSON file.' >&2
+          exit 1
+        fi
+
+        work_dir="$(mktemp -d "$RUNNER_TEMP/howeva.XXXXXXXX")"
+        "$HOWEVA_PYTHON" -m venv "$work_dir/venv"
+        bin="$work_dir/venv/bin"
+        "$bin/python" -m pip install "$HOWEVA_ACTION_PATH"
+        report="$work_dir/observation.$extension"
+        if ! "$bin/howeva" render --format "$HOWEVA_FORMAT" -- "$HOWEVA_OBSERVATION" > "$report" 2>/dev/null; then
+          echo 'Howeva could not render the observation. Run howeva validate on the file for details.' >&2
+          exit 1
+        fi
+        printf 'report=%s\n' "$report" >> "$GITHUB_OUTPUT"

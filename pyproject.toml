@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "howeva"
+description = "Capture, validate, and render Given–When–Then–However observations"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+dynamic = ["version", "dependencies"]
+
+[project.urls]
+Repository = "https://github.com/Unified808/howeva-cli"
+Issues = "https://github.com/Unified808/howeva-cli/issues"
+
+[project.scripts]
+howeva = "howeva.__main__:main"
+
+[tool.setuptools]
+packages = ["howeva"]
+
+[tool.setuptools.package-data]
+howeva = ["observation-v1.schema.json"]
+
+[tool.setuptools.dynamic]
+version = {attr = "howeva.__version__"}
+dependencies = {file = "requirements.txt"}

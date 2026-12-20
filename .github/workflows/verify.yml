@@ -1,0 +1,68 @@
+name: Verify Howeva
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.14"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: python -m pip install build twine
+      - run: python -m build
+      - run: python -m twine check --strict dist/*
+      - run: python -m pip install dist/*.whl
+      - name: Verify the installed CLI outside the checkout
+        working-directory: ${{ runner.temp }}
+        run: |
+          howeva --version
+          howeva validate "$GITHUB_WORKSPACE/examples/blocked-observation.json"
+          howeva render "$GITHUB_WORKSPACE/examples/blocked-observation.json" --format markdown > report.md
+          test -s report.md
+      - run: python -m unittest discover -s tests -v
+
+  action:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./
+        id: markdown
+        with:
+          observation: examples/blocked-observation.json
+      - uses: ./
+        id: text
+        with:
+          observation: examples/blocked-observation.json
+          format: text
+      - name: Verify rendered files
+        shell: bash
+        env:
+          MARKDOWN_REPORT: ${{ steps.markdown.outputs.report }}
+          TEXT_REPORT: ${{ steps.text.outputs.report }}
+        run: |
+          [[ "$MARKDOWN_REPORT" == *.md && -s "$MARKDOWN_REPORT" ]]
+          [[ "$TEXT_REPORT" == *.txt && -s "$TEXT_REPORT" ]]
+          grep -q 'Blocked' "$MARKDOWN_REPORT"
+          grep -q 'Blocked' "$TEXT_REPORT"
+      - uses: ./
+        id: invalid
+        continue-on-error: true
+        with:
+          observation: examples/partial-draft.json
+      - name: Verify invalid observations fail without a report output
+        if: ${{ steps.invalid.outcome != 'failure' || steps.invalid.outputs.report != '' }}
+        run: exit 1

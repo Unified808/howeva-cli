@@ -1,0 +1,12 @@
+{
+  "narrative": {
+    "summary": "A support customer reported an unchanged basket total",
+    "steps": [
+      {"keyword": "Then", "text": "an eligible discount should reduce the basket total"}
+    ],
+    "observation": "The customer reported that the total stayed the same. The promotion code and checkout steps are unknown.",
+    "expectation_authority": "reporter_expectation"
+  },
+  "application": {"build": null, "environment": "Production"},
+  "evidence": []
+}

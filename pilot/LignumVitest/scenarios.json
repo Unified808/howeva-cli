@@ -1,0 +1,83 @@
+{
+  "scenarios": [
+    {
+      "test_class": "Howeva.Pilot.CheckoutTests",
+      "test_method": "AValidDiscountIsReflected",
+      "title": "A valid discount is reflected",
+      "scenario_id": "checkout.discount",
+      "project": "Howeva pilot",
+      "revision": "sha256:546708368e4adb3610b6a8b4518085dd95e888b4d453721b3d21cbef0fe37770",
+      "source_path": "specs/Checkout.md",
+      "source_line": 7
+    },
+    {
+      "test_class": "Howeva.Pilot.CheckoutTests",
+      "test_method": "AStaleTotalFailsTheAssertion",
+      "title": "A stale total fails the assertion",
+      "scenario_id": "checkout.stale",
+      "project": "Howeva pilot",
+      "revision": "sha256:546708368e4adb3610b6a8b4518085dd95e888b4d453721b3d21cbef0fe37770",
+      "source_path": "specs/Checkout.md",
+      "source_line": 13
+    },
+    {
+      "test_class": "Howeva.Pilot.CheckoutTests",
+      "test_method": "UnavailableSetupBlocksCheckout",
+      "title": "Unavailable setup blocks checkout",
+      "scenario_id": "checkout.unavailable",
+      "project": "Howeva pilot",
+      "revision": "sha256:546708368e4adb3610b6a8b4518085dd95e888b4d453721b3d21cbef0fe37770",
+      "source_path": "specs/Checkout.md",
+      "source_line": 19
+    },
+    {
+      "test_class": "Howeva.Pilot.SkippedCheckoutTests",
+      "test_method": "CheckoutAgainstExternalService",
+      "title": "Checkout against an external service",
+      "scenario_id": "checkout.external"
+    },
+    {
+      "test_class": "Howeva.Pilot.CheckoutFixtureTests",
+      "test_method": "CheckoutWithFixture",
+      "title": "Checkout with a fixture",
+      "scenario_id": "checkout.fixture"
+    },
+    {
+      "test_class": "Howeva.Pilot.DiscountExamplesTests",
+      "test_method": "DiscountAppliesToExampleBasket",
+      "title": "Discount applies to an example basket",
+      "scenario_id": "checkout.discount-examples",
+      "project": "Howeva pilot",
+      "revision": "sha256:5d8ab1e05f34998eb54c6df7bbb96d4c81edfc903ab9c74464ea9f0143ec8d55",
+      "source_path": "DiscountExamplesTests.cs",
+      "source_line": 10,
+      "case_ids": [
+        "standard",
+        "stale-expectation"
+      ]
+    },
+    {
+      "test_class": "Howeva.Pilot.CompletedBeforeInterruptionTests",
+      "test_method": "CompletesCheckout",
+      "title": "Checkout completed before interruption",
+      "scenario_id": "checkout.finished-before-interruption"
+    },
+    {
+      "test_class": "Howeva.Pilot.InterruptedRunTests",
+      "test_method": "WaitsForCheckoutService",
+      "title": "Checkout interrupted while waiting",
+      "scenario_id": "checkout.interrupted"
+    },
+    {
+      "test_class": "Howeva.Pilot.HardStopExamplesTests",
+      "test_method": "CheckoutsWithAStoppedWorker",
+      "title": "Checkout examples during a hard stop",
+      "scenario_id": "checkout.hard-stop",
+      "case_ids": [
+        "completed",
+        "active",
+        "queued"
+      ]
+    }
+  ]
+}

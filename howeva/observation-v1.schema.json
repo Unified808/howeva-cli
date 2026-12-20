@@ -1,0 +1,247 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Howeva observation v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "record_id", "created_at", "producer", "origin",
+    "narrative", "application", "evidence"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "record_id": {"type": "string", "format": "uuid"},
+    "created_at": {"$ref": "#/$defs/timestamp"},
+    "producer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version", "adapter_version"],
+      "properties": {
+        "name": {"$ref": "#/$defs/text"},
+        "version": {"$ref": "#/$defs/text"},
+        "adapter_version": {"$ref": "#/$defs/textOrUnknown"}
+      }
+    },
+    "origin": {"enum": ["manual", "automated"]},
+    "narrative": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["summary", "steps", "observation", "completeness", "expectation_authority"],
+      "properties": {
+        "summary": {"$ref": "#/$defs/text"},
+        "steps": {"type": "array", "items": {"$ref": "#/$defs/intendedStep"}},
+        "observation": {"$ref": "#/$defs/text"},
+        "completeness": {"enum": ["complete", "incomplete"]},
+        "expectation_authority": {
+          "enum": ["approved_specification", "reporter_expectation", "disputed", "unknown"]
+        },
+        "hypothesis": {"$ref": "#/$defs/text"}
+      }
+    },
+    "specification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source_system", "project", "scenario_id", "revision", "snapshot", "content_hash"],
+      "properties": {
+        "source_system": {"$ref": "#/$defs/text"},
+        "project": {"$ref": "#/$defs/text"},
+        "scenario_id": {"$ref": "#/$defs/text"},
+        "revision": {"$ref": "#/$defs/text"},
+        "snapshot": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["title", "steps"],
+          "properties": {
+            "title": {"$ref": "#/$defs/text"},
+            "steps": {
+              "type": "array",
+              "minItems": 1,
+              "items": {"$ref": "#/$defs/intendedStep"}
+            },
+            "source_path": {"$ref": "#/$defs/textOrUnknown"},
+            "source_line": {"type": ["integer", "null"], "minimum": 1},
+            "source_details": {"type": ["object", "null"]}
+          }
+        },
+        "content_hash": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+      }
+    },
+    "case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["case_id", "redacted_inputs"],
+      "properties": {
+        "case_id": {"$ref": "#/$defs/text"},
+        "redacted_inputs": {"type": "object"}
+      }
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run_id", "execution_id", "attempt", "worker_id", "runner", "runner_version",
+        "started_at", "finished_at", "parameterized", "outcome", "failure_phase", "steps"
+      ],
+      "properties": {
+        "run_id": {"$ref": "#/$defs/text"},
+        "execution_id": {"$ref": "#/$defs/text"},
+        "attempt": {"type": "integer", "minimum": 1},
+        "worker_id": {"$ref": "#/$defs/textOrUnknown"},
+        "runner": {"$ref": "#/$defs/text"},
+        "runner_version": {"$ref": "#/$defs/textOrUnknown"},
+        "started_at": {"anyOf": [{"$ref": "#/$defs/timestamp"}, {"type": "null"}]},
+        "finished_at": {"anyOf": [{"$ref": "#/$defs/timestamp"}, {"type": "null"}]},
+        "parameterized": {"type": ["boolean", "null"]},
+        "outcome": {"enum": ["passed", "failed", "blocked", "skipped", "aborted", "unknown"]},
+        "failure_phase": {
+          "enum": ["setup", "action", "assertion", "hook", "teardown", "fixture", "undefined_step", "unknown", null]
+        },
+        "source_status": {"$ref": "#/$defs/text"},
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["step_index", "status"],
+            "properties": {
+              "step_index": {"type": "integer", "minimum": 0},
+              "status": {"enum": ["passed", "failed", "skipped", "not_run", "undefined", "unknown"]},
+              "source_status": {"$ref": "#/$defs/text"},
+              "assertion_context": {"type": "object"}
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"outcome": {"enum": ["passed", "skipped"]}}},
+          "then": {"properties": {"failure_phase": {"type": "null"}}}
+        },
+        {
+          "if": {"properties": {"outcome": {"enum": ["failed", "blocked"]}}},
+          "then": {"properties": {"failure_phase": {"type": "string"}}}
+        }
+      ]
+    },
+    "diagnostic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["classification", "tool", "tool_version", "check", "finding", "exit_code", "inputs"],
+      "properties": {
+        "classification": {"const": "synchronization_tooling_issue"},
+        "tool": {"const": "LignumVitest"},
+        "tool_version": {"$ref": "#/$defs/text"},
+        "check": {"enum": ["validate", "steps-audit"]},
+        "finding": {"enum": ["specification_drift", "missing_steps_file", "missing_step", "step_stub"]},
+        "exit_code": {"enum": [0, 1]},
+        "method": {"$ref": "#/$defs/text"},
+        "inputs": {
+          "type": "array",
+          "minItems": 2,
+          "allOf": [
+            {"contains": {"properties": {"role": {"const": "markdown"}}}},
+            {"contains": {"properties": {"role": {"const": "csharp"}}}}
+          ],
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["role", "path", "revision"],
+            "properties": {
+              "role": {"enum": ["markdown", "csharp"]},
+              "path": {"$ref": "#/$defs/text"},
+              "revision": {"type": ["string", "null"], "pattern": "^sha256:[0-9a-f]{64}$"}
+            }
+          }
+        }
+      },
+      "if": {"properties": {"check": {"const": "validate"}}},
+      "then": {"properties": {"finding": {"not": {"const": "step_stub"}}, "exit_code": {"const": 1}}},
+      "else": {
+        "required": ["method"],
+        "properties": {"finding": {"enum": ["missing_step", "step_stub"]}},
+        "if": {"properties": {"finding": {"const": "missing_step"}}},
+        "then": {"properties": {"exit_code": {"const": 1}}}
+      }
+    },
+    "application": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["build", "environment"],
+      "properties": {
+        "build": {"$ref": "#/$defs/textOrUnknown"},
+        "environment": {"$ref": "#/$defs/textOrUnknown"},
+        "configuration": {"type": "object"}
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["reference", "media_type", "captured_at", "access", "retention", "redaction_status"],
+        "properties": {
+          "reference": {"$ref": "#/$defs/text"},
+          "media_type": {"$ref": "#/$defs/textOrUnknown"},
+          "captured_at": {"anyOf": [{"$ref": "#/$defs/timestamp"}, {"type": "null"}]},
+          "access": {"$ref": "#/$defs/textOrUnknown"},
+          "retention": {"$ref": "#/$defs/textOrUnknown"},
+          "redaction_status": {"enum": ["raw", "redacted", "summary", "unknown"]}
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"origin": {"const": "automated"}}},
+      "then": {
+        "oneOf": [
+          {"required": ["execution"]},
+          {"required": ["diagnostic"]}
+        ],
+        "properties": {"producer": {"properties": {"adapter_version": {"type": "string"}}}}
+      },
+      "else": {"not": {"anyOf": [{"required": ["execution"]}, {"required": ["diagnostic"]}]}}
+    },
+    {
+      "if": {"required": ["diagnostic"]},
+      "then": {
+        "not": {"anyOf": [{"required": ["case"]}, {"required": ["specification"]}]},
+        "properties": {
+          "narrative": {
+            "properties": {
+              "steps": {"maxItems": 0},
+              "expectation_authority": {"const": "unknown"},
+              "completeness": {"const": "incomplete"}
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": ["execution"],
+        "properties": {"execution": {"properties": {"parameterized": {"const": true}}}}
+      },
+      "then": {"required": ["case"]}
+    }
+  ],
+  "$defs": {
+    "text": {"type": "string", "pattern": "\\S"},
+    "textOrUnknown": {"anyOf": [{"$ref": "#/$defs/text"}, {"type": "null"}]},
+    "timestamp": {"type": "string", "format": "date-time"},
+    "intendedStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["keyword", "text"],
+      "properties": {
+        "keyword": {"enum": ["Given", "When", "Then", "And", "But"]},
+        "text": {"$ref": "#/$defs/text"},
+        "source_path": {"$ref": "#/$defs/textOrUnknown"},
+        "source_line": {"type": ["integer", "null"], "minimum": 1},
+        "arguments": {"type": ["object", "null"]}
+      }
+    }
+  }
+}

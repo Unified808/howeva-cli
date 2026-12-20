@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0",
+  "record_id": "355dc86b-6704-47c9-9563-4cb00ab06de4",
+  "created_at": "2026-11-20T10:00:00Z",
+  "producer": {"name": "Example fixture", "version": "1.0", "adapter_version": "1.0"},
+  "origin": "automated",
+  "narrative": {
+    "summary": "Checkout scenario could not reach payment submission",
+    "steps": [
+      {"keyword": "Given", "text": "a customer is signed in with a payable basket"},
+      {"keyword": "When", "text": "they submit a valid card payment"},
+      {"keyword": "Then", "text": "an order confirmation should be displayed"}
+    ],
+    "observation": "Sign-in timed out before payment submission could be attempted.",
+    "completeness": "complete",
+    "expectation_authority": "approved_specification"
+  },
+  "specification": {
+    "source_system": "Example fixture",
+    "project": "sample-checkout",
+    "scenario_id": "payments.valid-card",
+    "revision": "a7198437f25813bd9941ae29dc137b0c12c6824e",
+    "snapshot": {
+      "title": "Complete payment using a valid card",
+      "steps": [
+        {"keyword": "Given", "text": "a customer is signed in with a payable basket"},
+        {"keyword": "When", "text": "they submit a valid card payment"},
+        {"keyword": "Then", "text": "an order confirmation should be displayed"}
+      ],
+      "source_path": "specs/checkout.feature",
+      "source_line": 12
+    },
+    "content_hash": "sha256:f1fb9aa3145ef5599fd7de3fcdd7abbb7cdd828009a45617e036e1705bddacb4"
+  },
+  "execution": {
+    "run_id": "sample-run-42",
+    "execution_id": "sample-run-42-worker-2-valid-card-attempt-1",
+    "attempt": 1,
+    "worker_id": "worker-2",
+    "runner": "Example fixture",
+    "runner_version": "1.0",
+    "started_at": "2026-11-20T09:59:00Z",
+    "finished_at": "2026-11-20T09:59:30Z",
+    "parameterized": false,
+    "outcome": "blocked",
+    "failure_phase": "setup",
+    "steps": [
+      {"step_index": 0, "status": "failed"},
+      {"step_index": 1, "status": "not_run"},
+      {"step_index": 2, "status": "not_run"}
+    ]
+  },
+  "application": {"build": "checkout-build-17", "environment": "QA"},
+  "evidence": []
+}
